@@ -1,0 +1,288 @@
+{
+  "app": "MyMoneyTracker",
+  "version": 3,
+  "exportedAt": "2026-12-11T03:10:19.601Z",
+  "data": {
+    "accounts": [
+      {
+        "id": "a1796567596124",
+        "name": "BPI",
+        "type": "Bank",
+        "opening": 0
+      },
+      {
+        "id": "a1796567651073",
+        "name": "Wallet",
+        "type": "Cash",
+        "opening": 0
+      },
+      {
+        "id": "a1796841617363",
+        "name": "Maribank",
+        "type": "Bank",
+        "opening": 0,
+        "logo": "maribank",
+        "domain": "maribank.ph"
+      },
+      {
+        "id": "a1796846869249",
+        "name": "Unionbank",
+        "type": "Bank",
+        "opening": 0,
+        "logo": "ub",
+        "domain": "unionbankph.com"
+      },
+      {
+        "id": "a1796846880318",
+        "name": "Gcash",
+        "type": "E-Wallet",
+        "opening": 0,
+        "logo": "gcash",
+        "domain": "gcash.com"
+      },
+      {
+        "id": "a1796846885345",
+        "name": "Maya",
+        "type": "E-Wallet",
+        "opening": 0,
+        "logo": "maya",
+        "domain": "maya.ph"
+      }
+    ],
+    "tx": [
+      {
+        "id": "tx1796958609427",
+        "type": "Transfer",
+        "amount": 10000,
+        "account": "BPI",
+        "toAccount": "Unionbank",
+        "category": "Money transfer",
+        "date": "12/11/2026",
+        "note": ""
+      },
+      {
+        "id": "tx179690627777742710",
+        "type": "Transfer",
+        "amount": 9000,
+        "account": "BPI",
+        "toAccount": "",
+        "category": "Money transfer",
+        "date": "12/10/2026",
+        "note": "Lent to Ate",
+        "debtId": "db1796906277777"
+      },
+      {
+        "id": "tx179679418408076597",
+        "type": "Expense",
+        "amount": 5985,
+        "account": "BPI",
+        "toAccount": "",
+        "category": "Bills",
+        "date": "12/08/2026",
+        "note": "Paid: BPI LOAN",
+        "billId": "d1796793081090"
+      },
+      {
+        "id": "tx179679406394058095",
+        "type": "Transfer",
+        "amount": 11000,
+        "account": "BPI",
+        "toAccount": "",
+        "category": "Money transfer",
+        "date": "12/05/2026",
+        "note": "Lent to Linette",
+        "debtId": "db1796794063940"
+      },
+      {
+        "id": "tx179679403563474667",
+        "type": "Transfer",
+        "amount": 13500,
+        "account": "BPI",
+        "toAccount": "",
+        "category": "Money transfer",
+        "date": "11/30/2026",
+        "note": "Lent to Linette",
+        "debtId": "db1796794035634"
+      },
+      {
+        "id": "tx1796793675000",
+        "type": "Income",
+        "amount": 83500,
+        "account": "BPI",
+        "toAccount": "",
+        "category": "Savings",
+        "date": "11/29/2026",
+        "note": "Savings"
+      }
+    ],
+    "dues": [
+      {
+        "id": "d1796793081090",
+        "name": "BPI LOAN",
+        "icon": "🏦",
+        "amount": 5985,
+        "date": "12/08/2026",
+        "repeat": "Monthly",
+        "status": "Paid",
+        "account": "BPI"
+      },
+      {
+        "id": "d1796794184081794",
+        "name": "BPI LOAN",
+        "amount": 5985,
+        "date": "01/08/2027",
+        "repeat": "Monthly",
+        "status": "Unpaid",
+        "account": "BPI"
+      },
+      {
+        "id": "d1796841961121",
+        "name": "Housingloan",
+        "icon": "🏠",
+        "amount": 3786,
+        "date": "12/15/2026",
+        "repeat": "Monthly",
+        "status": "Unpaid",
+        "account": "BPI"
+      },
+      {
+        "id": "d1796842064940",
+        "name": "Internet",
+        "icon": "🌐",
+        "amount": 1350,
+        "date": "12/29/2026",
+        "repeat": "Monthly",
+        "status": "Unpaid",
+        "account": "BPI"
+      }
+    ],
+    "goals": [
+      {
+        "id": "g1796957255662",
+        "name": "Wedding",
+        "target": 50000,
+        "current": 0,
+        "account": "Unionbank",
+        "date": "12/11/2026",
+        "migrated": 1
+      }
+    ],
+    "debts": [
+      {
+        "id": "db1796794035634",
+        "person": "Linette",
+        "direction": "They owe me",
+        "amount": 13500,
+        "paid": 0,
+        "account": "BPI",
+        "date": "11/30/2026",
+        "note": "E-Bike",
+        "status": "Not settled yet",
+        "pulled": 1
+      },
+      {
+        "id": "db1796794063940",
+        "person": "Linette",
+        "direction": "They owe me",
+        "amount": 11000,
+        "paid": 0,
+        "account": "BPI",
+        "date": "12/05/2026",
+        "note": "CS lucy",
+        "status": "Not settled yet",
+        "pulled": 1
+      },
+      {
+        "id": "db1796906277777",
+        "person": "Ate",
+        "direction": "They owe me",
+        "amount": 9000,
+        "paid": 0,
+        "account": "BPI",
+        "date": "12/10/2026",
+        "note": "",
+        "status": "Not settled yet",
+        "pulled": 1
+      }
+    ],
+    "cats": [],
+    "hide": false,
+    "mode": "Expenses",
+    "period": "This Month",
+    "filter": "All",
+    "curType": "Expense",
+    "curCat": "Food",
+    "curRepeat": "Monthly",
+    "curStatus": "Unpaid",
+    "curDebtType": "They owe me",
+    "curAcct": "BPI",
+    "curToAcct": "Unionbank",
+    "curDueAcct": "BPI",
+    "curDebtAcct": "BPI",
+    "curAType": "Bank",
+    "curBill": "",
+    "bgColor": "#1F1F1F",
+    "billCats": [
+      {
+        "name": "Internet",
+        "icon": "🌐"
+      },
+      {
+        "name": "BPI CC",
+        "icon": "💳"
+      },
+      {
+        "name": "Apparel",
+        "icon": "👕"
+      },
+      {
+        "name": "Housingloan",
+        "icon": "🏠"
+      },
+      {
+        "name": "BPI LOAN",
+        "icon": "🏦"
+      }
+    ],
+    "pieMonth": "2026-12",
+    "deletedDues": [
+      "Housing loan|12/06/2026",
+      "Internet|12/06/2026",
+      "Housingloan|12/15/2026",
+      "Housing loan|01/06/2027",
+      "Internet|01/06/2027",
+      "Housingloan|12/07/2026",
+      "BPI CC|12/07/2026",
+      "Pagibig Housing loan|01/09/2027",
+      "PLDT|12/29/2026",
+      "Pagibig Housing loan|12/09/2026",
+      "PLDT|12/09/2026",
+      "Internet|12/09/2026",
+      "BPI CC|12/09/2026",
+      "BPI LOAN|12/08/2026",
+      "Housingloan|12/09/2026"
+    ],
+    "pieDay": "2026-12-11",
+    "piePeriod": "Month",
+    "pieFrom": "",
+    "pieTo": "",
+    "pieView": "donut",
+    "pieCalMonth": "2026-12",
+    "pieCustomType": "single",
+    "pieDraftFrom": "2026-12-10",
+    "pieDraftTo": "2026-12-10",
+    "piePickTarget": null,
+    "recentFilter": "All",
+    "recentQuery": "",
+    "pieSheetDay": "2026-12-09",
+    "darkMode": true,
+    "curGoalAcct": "Unionbank",
+    "budgetsByMonth": {
+      "2026-12": {
+        "Gifts": 20000
+      },
+      "2027-01": {}
+    },
+    "curALogo": ""
+  }
+}
