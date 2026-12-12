@@ -673,13 +673,13 @@ function setBudMonth(k){ _budMonth=(k===curMonthKey())?null:k; renderBudget(); }
 function stepBudMonth(d){ var b=budMonthBounds(), n=budShiftMonth(budgetMonthKey(),d); if(n<b.min || n>b.max) return; _budMonth=(n===curMonthKey())?null:n; renderBudget(); }
 function budgetSpent(mk){ var from=mk+'-01', to=mk+'-'+('0'+daysInMonth(mk)).slice(-2); var by={}; for(var i=0;i<S.tx.length;i++){ var t=S.tx[i]; if(t.type!=='Expense') continue; var dk=dayKey(t.date); if(!dk||dk<from||dk>to) continue; by[t.category]=(by[t.category]||0)+num(t.amount); } return by; }
 function budgetCatNames(spent){ var seen={}, out=[]; function add(n){ if(!n) return; var k=String(n).toLowerCase(); if(seen[k]||k==='transfer'||k==='opening balance') return; seen[k]=1; out.push(n); } var b=ensureBudgets(); for(var k in b) add(k); for(var i=0;i<baseCats.length;i++) add(baseCats[i][0]); for(var j=0;j<S.cats.length;j++){ if((S.cats[j].type||'Expense')==='Expense') add(S.cats[j].name); } for(var k2 in (spent||{})) add(k2); return out; }
-var _bud={on:{},lim:{},order:[],names:[],spent:{},view:'main',q:'',fresh:null,mk:'',inh:null};
+var _bud={on:{},lim:{},order:[],names:[],spent:{},view:'main',q:'',fresh:null,mk:'',inh:null,note:{},noteOpen:{}};
 var _TRASH='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 function toggleBudgetAll(){ _budgetAll=!_budgetAll; renderBudget(); }
 function openBudgetSheet(focusCat){
   var b, spent=budgetSpent(budgetMonthKey()), names=budgetCatNames(spent);
-  _bud={on:{},lim:{},order:[],names:names,spent:spent,view:'main',q:'',fresh:null,mk:budgetMonthKey(),inh:null};
-  var bi=budgetsFor(_bud.mk); b=bi.b; if(bi.inherited) _bud.inh=bi.from;
+  _bud={on:{},lim:{},order:[],names:names,spent:spent,view:'main',q:'',fresh:null,mk:budgetMonthKey(),inh:null,note:{},noteOpen:{}};
+  var bi=budgetsFor(_bud.mk); b=bi.b; if(bi.inherited) _bud.inh=bi.from; var _bn=budgetNotesFor(_bud.mk); for(var nk in _bn) _bud.note[nk]=_bn[nk];
   var w=[]; for(var i=0;i<names.length;i++){ if(num(b[names[i]])>0) w.push(names[i]); }
   w.sort(function(x,y){ return (num(spent[y])/num(b[y]))-(num(spent[x])/num(b[x])); });
   for(var j=0;j<w.length;j++){ _bud.on[w[j]]=1; _bud.lim[w[j]]=num(b[w[j]]); _bud.order.push(w[j]); }
@@ -689,6 +689,11 @@ function openBudgetSheet(focusCat){
 }
 var _BUDPAL=['#38BDF8','#F472B6','#A78BFA','#F59E0B','#2DD4BF','#FB7185','#FACC15','#818CF8','#4ADE80','#FB923C','#22D3EE','#E879F9'];
 function budCatColor(n){ var i=-1; for(var k=0;k<baseCats.length;k++){ if(baseCats[k][0]===n){ i=k; break; } } if(i<0){ var h=0; for(var c=0;c<n.length;c++) h=(h*31+n.charCodeAt(c))>>>0; i=h; } return _BUDPAL[i%_BUDPAL.length]; }
+function ensureBudgetNotes(){ if(!S.budgetNotes || typeof S.budgetNotes!=='object' || Array.isArray(S.budgetNotes)) S.budgetNotes={}; return S.budgetNotes; }
+function budgetNotesFor(mk){ var bi=budgetsFor(mk), nn=ensureBudgetNotes(); return (bi.from && nn[bi.from]) || {}; }
+function budNoteHtml(n,i){ var v=_bud.note[n]||''; if(v || _bud.noteOpen[n]){ return '<div style="display:flex;align-items:center;gap:6px;margin-top:8px"><span style="font-size:14px" aria-hidden="true">📝</span><input id="budNote'+i+'" type="text" maxlength="60" placeholder="Note" value="'+esc(v)+'" oninput="budNoteInp('+i+',this.value)" style="flex:1;min-width:0;background:var(--s3)!important;border:0!important;border-radius:10px!important;box-shadow:none!important;margin:0!important;padding:8px 10px!important;font-size:13px!important"></div>'; } return '<button type="button" onclick="budNoteOpen('+i+')" style="margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--s3);border:1px solid var(--line);color:var(--acc);font-size:12px;font-weight:700;cursor:pointer">📝 Add note</button>'; }
+function budNoteInp(i,v){ _bud.note[_bud.names[i]]=v; }
+function budNoteOpen(i){ _bud.noteOpen[_bud.names[i]]=1; renderBudgetSheet(); var e=document.getElementById('budNote'+i); if(e) e.focus(); }
 function budTotal(){ var t=0; for(var n in _bud.on){ if(_bud.on[n] && _bud.lim[n]>0) t+=_bud.lim[n]; } return t; }
 function budBarHtml(n){ var lim=_bud.lim[n]||0; if(lim<=0) return ''; var p=num(_bud.spent[n])/lim; var c=p>1?'#EF4444':budCatColor(n); return '<div style="height:5px;background:rgba(148,163,184,.2);border-radius:3px;margin-top:8px;overflow:hidden"><div style="width:'+Math.min(100,Math.round(p*100))+'%;height:5px;background:'+c+';border-radius:3px"></div></div>'; }
 function budSubText(){ var el=document.getElementById('budSub'); if(!el) return; if(_bud.view==='pick'){ el.textContent='Pick a category to set a limit'; return; } var s=_bud.order.length ? ('Total '+peso(budTotal())+' / month') : 'Monthly limit per category'; if(_bud.inh) s+='<br>Copied from '+esc(duesMonthLabel(_bud.inh))+'. Save to set it for '+esc(duesMonthLabel(_bud.mk))+'.'; el.innerHTML=(_bud.view==='pick')?esc(s):s; }
@@ -702,6 +707,7 @@ function budMainHtml(){
     h+='<div style="display:flex;align-items:center;background:var(--s3);border-radius:12px;padding:0 10px;height:40px;width:118px;box-sizing:border-box"><span class="muted" style="font-size:14px">₱</span><input type="text" inputmode="none" readonly data-kp="1" onclick="kpOpen(this)" onfocus="kpOpen(this)" placeholder="0" value="'+(lim>0?lim:'')+'" oninput="budInp('+i+',this.value)" style="flex:1;min-width:0;width:100%;background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0 0 0 4px!important;text-align:right;font-size:15px!important;font-weight:700"></div>';
     h+='<button type="button" aria-label="Remove" onclick="budDel('+i+')" style="background:none;border:0;color:#F87171;padding:4px;cursor:pointer;line-height:0">'+_TRASH+'</button></div><div id="budBar'+i+'">'+budBarHtml(n)+'</div>';
     if(lim<=0 || _bud.fresh===n){ h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'; var qs=[500,1000,2000,5000]; for(var q=0;q<qs.length;q++){ h+='<button type="button" onclick="budSet('+i+','+qs[q]+')" style="padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--tx);cursor:pointer">'+(qs[q]>=1000?'₱'+(qs[q]/1000)+'k':'₱'+qs[q])+'</button>'; } h+='</div>'; }
+    h+=budNoteHtml(n,i);
     h+='</div>';
   }
   h+='<button type="button" onclick="budView(\'pick\')" style="width:100%;height:48px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--acc);font-size:14px;font-weight:700;margin-top:12px;cursor:pointer">+ Add category</button>';
@@ -731,12 +737,12 @@ function budSearch(v){ _bud.q=v; var el=document.getElementById('budgetFields');
 function budAdd(i){ var n=_bud.names[i]; if(!n) return; if(!_bud.on[n]){ _bud.on[n]=1; _bud.lim[n]=0; _bud.order.push(n); } _bud.fresh=n; budView('main'); }
 function budInp(i,v){ var n=_bud.names[i]; _bud.lim[n]=num(v); var b=document.getElementById('budBar'+i); if(b) b.innerHTML=budBarHtml(n); budSubText(); }
 function budSet(i,v){ var n=_bud.names[i]; _bud.lim[n]=v; _bud.fresh=null; renderBudgetSheet(); }
-function budDel(i){ var n=_bud.names[i]; _bud.on[n]=0; _bud.lim[n]=0; var k=_bud.order.indexOf(n); if(k>-1) _bud.order.splice(k,1); if(_bud.fresh===n) _bud.fresh=null; renderBudgetSheet(); }
-function saveBudgets(){ var nb={}; for(var n in _bud.on){ if(_bud.on[n] && _bud.lim[n]>0) nb[n]=_bud.lim[n]; } ensureBudgetMonths()[_bud.mk||budgetMonthKey()]=nb; save(); closeSheets(); render(); }
+function budDel(i){ var n=_bud.names[i]; _bud.on[n]=0; _bud.lim[n]=0; delete _bud.note[n]; delete _bud.noteOpen[n]; var k=_bud.order.indexOf(n); if(k>-1) _bud.order.splice(k,1); if(_bud.fresh===n) _bud.fresh=null; renderBudgetSheet(); }
+function saveBudgets(){ var nb={}; for(var n in _bud.on){ if(_bud.on[n] && _bud.lim[n]>0) nb[n]=_bud.lim[n]; } var _mk=_bud.mk||budgetMonthKey(), nn={}; for(var n2 in nb){ var tx2=String(_bud.note[n2]||'').trim(); if(tx2) nn[n2]=tx2; } ensureBudgetMonths()[_mk]=nb; ensureBudgetNotes()[_mk]=nn; save(); closeSheets(); render(); }
 function renderBudget(){
   var el=document.getElementById('budgetCard'); if(!el) return; initBudSwipe(); var b=ensureBudgets(); var mk=budgetMonthKey(); var spent=budgetSpent(mk); var rows=[], totalLim=0, totalSp=0;
   for(var k in b){ var lim=num(b[k]); if(lim<=0) continue; var sp=num(spent[k]); rows.push({n:k,lim:lim,sp:sp,pct:sp/lim}); totalLim+=lim; totalSp+=sp; }
-  var lbl=esc(duesMonthLabel(mk)), bi=budgetsFor(mk), bmb=budMonthBounds();
+  var lbl=esc(duesMonthLabel(mk)), bi=budgetsFor(mk), bmb=budMonthBounds(), bnotes=budgetNotesFor(mk);
   var months=[]; for(var mm=bmb.min; mm<=bmb.max; mm=budShiftMonth(mm,1)) months.push(mm);
   var ci=months.indexOf(mk), ds=Math.max(0,Math.min(ci-3,months.length-7)), de=Math.min(months.length,ds+7), dots='';
   for(var di=ds; di<de; di++){ dots+='<span style="width:'+(di===ci?18:6)+'px;height:6px;border-radius:3px;background:'+(di===ci?'#34D399':'rgba(148,163,184,.45)')+'"></span>'; }
@@ -748,7 +754,7 @@ function renderBudget(){
     top.sort(function(x,y){ return y[1]-x[1]; }); top=top.slice(0,3);
     var h0=hdr+'<div class="muted" style="margin-top:10px;font-size:12px">Set a monthly limit to see how much you have left.</div>';
     if(top.length){ h0+='<div class="muted" style="font-size:11px;margin-top:14px">Your top spending. Tap to set a limit</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'; for(var t=0;t<top.length;t++){ h0+='<button type="button" data-cat="'+esc(top[t][0])+'" onclick="openBudgetSheet(this.getAttribute(\'data-cat\'))" style="padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--s3);color:var(--tx);cursor:pointer">'+esc(top[t][0])+' · '+disp(top[t][1])+'</button>'; } h0+='</div>'; }
-    else h0+='<button type="button" class="btn" style="margin-top:10px" onclick="openBudgetSheet()">Set your budget</button>';
+    h0+='<button type="button" class="btn" style="margin-top:12px" onclick="openBudgetSheet()">Set your budget</button>';
     el.innerHTML=h0; return;
   }
   function barCol(p){ return p>1?'#EF4444':(p>=0.8?'#F59E0B':'#34D399'); }
@@ -757,7 +763,7 @@ function renderBudget(){
   var h=hdr+'<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:22px;font-weight:800">'+disp(totalSp)+' <span style="font-size:12px;color:var(--mut);font-weight:400">of '+disp(totalLim)+'</span></span><span style="font-size:12px;color:'+(left<0?'var(--neg)':'var(--mut)')+'">'+(left<0?disp(-left)+' over':disp(left)+' left')+'</span></div><div style="height:7px;background:rgba(148,163,184,.2);border-radius:5px;margin-top:8px;overflow:hidden"><div style="width:'+Math.min(100,Math.round(tp*100))+'%;height:7px;background:'+barCol(tp)+';border-radius:5px"></div></div>';
   var show=_budgetAll?rows:rows.slice(0,3);
   for(var i=0;i<show.length;i++){ var r=show[i];
-    h+='<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="flex:1;min-width:0;font-size:13px;font-weight:700">'+esc(catIcon(r.n))+' '+esc(r.n)+'</span><span style="font-size:11px;color:'+(r.pct>1?'var(--neg)':'var(--mut)')+';text-align:right">'+disp(r.sp)+' / '+disp(r.lim)+'</span></div><div style="height:6px;background:rgba(148,163,184,.2);border-radius:4px;margin-top:6px;overflow:hidden"><div style="width:'+Math.min(100,Math.round(r.pct*100))+'%;height:6px;background:'+(r.pct>1?'#EF4444':budCatColor(r.n))+';border-radius:4px"></div></div></div>'; }
+    h+='<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="flex:1;min-width:0;font-size:13px;font-weight:700">'+esc(catIcon(r.n))+' '+esc(r.n)+(bnotes[r.n]?'<div class="muted" style="font-size:11px;font-weight:400;margin-top:1px">'+esc(bnotes[r.n])+'</div>':'')+'</span><span style="font-size:11px;color:'+(r.pct>1?'var(--neg)':'var(--mut)')+';text-align:right">'+disp(r.sp)+' / '+disp(r.lim)+'</span></div><div style="height:6px;background:rgba(148,163,184,.2);border-radius:4px;margin-top:6px;overflow:hidden"><div style="width:'+Math.min(100,Math.round(r.pct*100))+'%;height:6px;background:'+(r.pct>1?'#EF4444':budCatColor(r.n))+';border-radius:4px"></div></div></div>'; }
   if(rows.length>3) h+='<div style="text-align:center;margin-top:12px"><button type="button" class="smallBtn" style="font-size:12px" onclick="toggleBudgetAll()">'+(_budgetAll?'Show less':'See all ('+rows.length+')')+'</button></div>';
   el.innerHTML=h;
 }
