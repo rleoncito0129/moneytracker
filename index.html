@@ -33,7 +33,7 @@
 .big{font-family:Georgia,serif;font-size:37px;font-weight:700;margin:6px 0}.green{background:var(--thA);border-radius:16px}
 .btn{background:var(--thA);color:#fff;border:0;padding:14px;border-radius:999px;font-weight:800;width:100%;cursor:pointer;margin-top:12px;font-size:13px}
 .btn2{background:#262626;color:#fff;border:1px solid #333;padding:10px 12px;border-radius:999px;font-weight:700;cursor:pointer}
-input{width:100%;background:#262626;border:1px solid #333;color:#fff;padding:12px;border-radius:14px;margin-top:6px;outline:none}
+input{width:100%;background:#262626;border:1px solid #333;color:#fff;padding:12px;border-radius:14px;margin-top:6px;outline:none}textarea{width:100%;background:#262626;border:1px solid #333;color:#fff;padding:12px;border-radius:14px;margin-top:6px;outline:none;font:inherit;resize:vertical}
 label{font-size:10px;font-weight:800;margin-top:14px;display:block}.flex{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .acct{background:#161616;border:1px solid #2A2A2A;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;margin-top:6px}
 .tx{background:#161616;border:1px solid #2A2A2A;border-radius:18px;padding:12px;display:flex;gap:10px;align-items:center;margin-top:8px}
@@ -470,6 +470,8 @@ html[lang] .btn2.dbtnS{background:color-mix(in srgb,var(--thA) 14%,transparent)!
   <div id="accountsWrap"><div id="accountsList"></div></div>
   <button class="btn2" onclick="closeDrawer();_returnTo=null;_fromDrawer=true;openSheet('acctSheet')" style="width:100%;margin-top:10px;padding:13px;color:var(--acc);font-weight:800;text-align:center">＋ Add Account</button>
   <div class="muted" style="font-size:10px;margin-top:4px;text-align:center">Balances update when you add, edit, or delete a transaction.</div>
+   <div class="small" style="margin-top:14px">NOTES</div>
+   <div class="dmRow" onclick="openNotes()"><span class="dmMoon">📝</span><span style="flex:1;font-weight:700;font-size:14px">Notes</span><span id="notesCount" class="muted" style="font-size:12px;font-weight:700">0</span><span class="muted" style="font-size:14px">›</span></div>
    <div class="small" style="margin-top:14px">APPEARANCE</div>
    <div class="dmRow" onclick="toggleThemes()" style="margin-bottom:8px"><span class="dmMoon">🎨</span><span style="flex:1;font-weight:700;font-size:14px">Theme</span><span id="thCur" class="muted" style="font-size:12px;font-weight:700">Emerald ▾</span></div>
    <div id="thInline" style="display:none;margin:-2px 0 10px"><div class="thGrid" id="thGrid"></div></div>
@@ -479,6 +481,90 @@ html[lang] .btn2.dbtnS{background:color-mix(in srgb,var(--thA) 14%,transparent)!
   <button class="btn2" onclick="closeDrawer();openSheet('backupSheet')" style="text-align:left;padding:14px">💾 &nbsp;Backup Data</button>
   <div class="drawerCredit"><p>Built by <b>Leon</b><span class="drawerCreditDot">✦</span>Powered by <b>AI</b></p><span class="appVersion">v5.0</span></div>
 </div>
+<!-- NOTES -->
+<style>
+.ntHead{display:flex;align-items:center;gap:12px}
+.ntIcon{width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:color-mix(in srgb,var(--acc,#2FB37F) 22%,transparent);display:flex;align-items:center;justify-content:center;font-size:18px}
+.ntTitle{font-weight:800;font-size:17px;word-break:break-word}
+.ntRule{height:1px;background:var(--line,#2A2A2A);margin:14px 0}
+.ntChip{display:inline-block;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--acc,#2FB37F) 16%,transparent);color:var(--acc,#2FB37F)}
+.ntBody{margin-top:14px;min-height:140px;max-height:38vh;overflow-y:auto;font-size:15px;line-height:1.65;outline:none;word-break:break-word;color:var(--tx,inherit);-webkit-user-select:text;user-select:text}
+.ntBody.edit{background:var(--s2,#262626);border:1px solid var(--line,#333);border-radius:14px;padding:12px}
+.ntBody.edit:empty:before{content:attr(data-ph);color:var(--mut,#9CA3AF)}
+.ntBody h3{font-size:19px;margin:6px 0}.ntBody div,.ntBody p{margin:0}
+.ntBar{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:10px 0 2px;background:var(--s1,#1A1A1A)}
+.ntTools{display:flex;background:var(--s2,#262626);border:1px solid var(--line,#333);border-radius:999px;padding:2px}
+.ntTools button{background:none;border:0;color:var(--tx,#fff);width:40px;height:38px;font-size:15px;cursor:pointer;border-radius:999px;font-family:inherit}
+.ntTools button.on{background:color-mix(in srgb,var(--acc,#2FB37F) 25%,transparent);color:var(--acc,#2FB37F)}
+html[lang] .btn2.ntPrimary{background:color-mix(in srgb,var(--acc,#2FB37F) 18%,transparent)!important;color:var(--acc,#2FB37F)!important;border-color:transparent!important;padding:10px 20px}
+html[lang] .btn.ntAdd{width:auto;margin:0;padding:10px 18px;font-size:13px}
+html[lang] .btn.ntSave{width:auto;margin:0;padding:13px 30px}
+html[lang] #notesSheet>div{padding:14px;border-radius:24px}
+#notesSheet h2{font-size:16px}
+html[lang] #notesSheet .btn2{padding:6px 11px;font-size:12px}
+html[lang] #notesSearch{padding:8px 12px!important;font-size:13px!important;border-radius:14px!important;margin-top:10px}
+#notesList .tx{margin-top:6px;border-radius:14px!important}
+html[lang] #notesSheet .btn.ntAdd{padding:8px 14px;font-size:12px}
+html[lang] #notesSheet .btn.ntSave{padding:9px 22px;font-size:13px}
+html[lang] #noteTitle{padding:8px 12px!important;font-size:14px!important;border-radius:12px!important}
+html[lang] #notesSheet .btn2.ntPrimary{padding:6px 14px;font-size:12px}
+.ntIcon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;font-size:15px}
+.ntTitle{font-size:15px}
+.ntRule{margin:10px 0}
+.ntChip{font-size:10px;padding:3px 9px}
+.ntBody{margin-top:10px;min-height:110px;font-size:13px;line-height:1.55}
+.ntBody h3{font-size:16px}
+.ntBar{margin-top:10px;padding-top:8px}
+.ntTools button{width:34px;height:32px;font-size:13px}
+#notesSheet .ntBody{font-size:var(--ntfs,14px);line-height:calc(var(--ntfs,14px)*2);padding:0 10px;min-height:196px;max-height:308px;border-radius:12px;background-color:transparent;background-attachment:local;background-origin:padding-box;
+background-image:linear-gradient(to bottom,transparent calc(var(--ntlh,28px) - 1px),color-mix(in srgb,currentColor 18%,transparent) calc(var(--ntlh,28px) - 1px));background-size:100% var(--ntlh,28px);background-repeat:repeat-y}
+#notesSheet .ntBody,#notesSheet .ntBody *{line-height:calc(var(--ntfs,14px)*2)!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}
+#notesSheet .ntBody.edit{background-color:var(--s2,#262626);border:1px solid var(--line,#333);padding:0 10px!important}
+#notesSheet .ntBody h3{font-size:calc(var(--ntfs,14px) + 2px);margin:0}
+#notesSheet .ntBody.edit:empty:before{line-height:calc(var(--ntfs,14px)*2)}
+.ntFsW{position:relative;margin-left:2px;padding-left:4px;border-left:1px solid var(--line,#333)}
+.ntTools .ntFsBtn{width:auto;height:32px;padding:0 10px;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:800}
+.ntFsBtn i{font-style:normal;font-size:9px;color:var(--mut,#9CA3AF)}
+.ntFsPop{position:absolute;left:0;bottom:calc(100% + 10px);width:70px;max-height:164px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--s2,#262626);border:1px solid var(--line,#333);border-radius:16px;padding:4px 0;box-shadow:0 8px 22px rgba(0,0,0,.45);z-index:30}
+.ntFsPop div[data-v]{height:32px;padding:0 12px 0 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;cursor:pointer;color:var(--tx,#fff)}
+.ntFsPop div.sel{color:var(--acc,#2FB37F)}
+.ntFsPop .ck{font-size:12px}
+</style>
+<div class="sheet" id="notesSheet"><div style="position:relative">
+  <div id="notesListView">
+    <div class="flex"><h2 style="margin:0">📝 Notes</h2><button class="btn2" onclick="closeSheets()">✕</button></div>
+    <input id="notesSearch" placeholder="Search notes" oninput="renderNotes()" style="margin-top:12px">
+    <div id="notesList" style="margin-top:6px"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn ntAdd" onclick="noteEdit('')">＋ Add note</button></div>
+  </div>
+  <div id="notesEditView" class="hidden">
+    <div class="ntHead"><div class="ntIcon">📝</div>
+      <div style="flex:1;min-width:0"><div id="ntTitleView" class="ntTitle"></div><input id="noteTitle" class="hidden" maxlength="80" placeholder="Title" style="margin-top:0"></div>
+      <button type="button" id="ntEditBtn" class="btn2 ntPrimary" onclick="noteToggleEdit()">Edit</button></div>
+    <div class="ntRule"></div>
+    <div id="ntTime" class="ntChip">Just now</div>
+    <div id="noteBody" class="ntBody" contenteditable="false" data-ph="Write your note here"></div>
+    <div id="noteErr" class="muted" style="color:#EF4444;margin-top:8px;display:none">Add a title or a note.</div>
+    <div class="ntBar">
+      <div id="ntTools" class="ntTools hidden">
+        <button type="button" onmousedown="event.preventDefault()" data-c="h" aria-label="Heading" onclick="noteFmt('h')">T<small style="font-size:10px">t</small></button>
+        <button type="button" onmousedown="event.preventDefault()" data-c="italic" aria-label="Italic" onclick="noteFmt('italic')"><i>I</i></button>
+        <button type="button" onmousedown="event.preventDefault()" data-c="bold" aria-label="Bold" onclick="noteFmt('bold')"><b>B</b></button>
+        <button type="button" onmousedown="event.preventDefault()" data-c="underline" aria-label="Underline" onclick="noteFmt('underline')"><u>U</u></button>
+        <div class="ntFsW"><button type="button" id="ntFsBtn" class="ntFsBtn" aria-label="Font size" onmousedown="event.preventDefault()" onclick="noteFsToggle()"><span id="ntFsLbl">14</span><i>▾</i></button><div id="ntFsPop" class="ntFsPop hidden" onmousedown="event.preventDefault()"></div></div>
+      </div>
+      <button type="button" id="ntBack" class="btn2" onclick="noteBack()" style="padding:8px 14px">‹ Notes</button>
+      <button type="button" id="ntSave" class="btn ntSave hidden" onclick="noteSave()">Save</button>
+    </div>
+  </div>
+  <div id="ntConfirm" class="hidden" style="position:absolute;inset:0;border-radius:inherit;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5">
+    <div style="background:var(--s2,#1F1F1F);border:1px solid var(--line,#2A2A2A);border-radius:20px;padding:18px;width:100%;text-align:center">
+      <div style="font-weight:800;font-size:14px">Delete this note?</div>
+      <div id="ntConfirmName" class="muted" style="margin-top:6px;word-break:break-word"></div>
+      <div class="row" style="margin-top:16px"><button type="button" class="btn2" style="flex:1;padding:10px" onclick="noteDelNo()">No</button><button type="button" class="btn" style="flex:1;margin-top:0;background:#ef4444" onclick="noteDelYes()">Yes</button></div>
+    </div>
+  </div>
+</div></div>
 <!-- BACKUP -->
 <div class="sheet" id="backupSheet"><div><div class="flex"><h2>💾 Backup Data</h2><button class="btn2" onclick="closeSheets()">✕</button></div>
 <p class="muted">Save all your logs — transactions, savings goals, bills, debts, accounts — into one file. You can import it again on another phone or browser.</p>
@@ -1056,6 +1142,144 @@ function kpClose(){ var kp=document.getElementById('kp'); if(!kp) return; kpReso
 (function(){ var _cs=closeSheets; closeSheets=function(){ try{ kpClose(); }catch(e){} return _cs.apply(this,arguments); }; document.addEventListener('click',function(e){ var kp=document.getElementById('kp'); if(kp && kp.classList.contains('on') && !kp.contains(e.target) && !(e.target.closest && e.target.closest('[data-kp]'))) kpClose(); }); document.addEventListener('focusin',function(e){ var t=e.target; if(t && !t.hasAttribute('data-kp') && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)){ var kp=document.getElementById('kp'); if(kp && kp.classList.contains('on')) kpClose(); } }); })();
 
 
+</script>
+<script>
+(function(){
+var _ne='',_nd='',_edit=false,_sw,_fs=14;
+if(!S.notes) S.notes=[];
+function $(i){return document.getElementById(i);}
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function dstr(ts){var d=new Date(ts);return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate();}
+function rel(ts){var m=Math.floor((Date.now()-ts)/60000); if(m<1) return 'Just now'; if(m<60) return m+(m===1?' min':' mins'); var h=Math.floor(m/60); if(h<24) return h+(h===1?' hr':' hrs'); return dstr(ts);}
+function cnt(){var c=$('notesCount'); if(c) c.textContent=(S.notes||[]).length;}
+var OK={B:1,STRONG:1,I:1,EM:1,U:1,S:1,STRIKE:1,H3:1,DIV:1,P:1,BR:1};
+function clean(node){
+  var out=document.createElement('div');
+  (function walk(src,dst){
+    for(var i=0;i<src.childNodes.length;i++){var c=src.childNodes[i];
+      if(c.nodeType===3){dst.appendChild(document.createTextNode(c.nodeValue));}
+      else if(c.nodeType===1){var t=c.tagName;
+        if(t==='SCRIPT'||t==='STYLE') continue;
+        if(OK[t]){var e=document.createElement(t.toLowerCase()); dst.appendChild(e); walk(c,e);} else walk(c,dst);}
+    }
+  })(node,out);
+  return out.innerHTML;
+}
+function getNote(id){for(var i=0;i<S.notes.length;i++) if(S.notes[i].id===id) return S.notes[i]; return null;}
+function noteHtml(n){ if(!n) return ''; if(n.h){ try{ var t=document.createElement('div'); t.innerHTML=decodeURIComponent(n.h); return clean(t); }catch(e){} } return esc(n.b||'').replace(/\n/g,'<br>'); }
+window.renderNotes=function(){
+  if(!S.notes) S.notes=[];
+  var q=($('notesSearch')&&$('notesSearch').value||'').toLowerCase().trim();
+  var l=S.notes.filter(function(n){return !q||((n.t||'')+' '+(n.b||'')).toLowerCase().indexOf(q)>=0;});
+  l.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)||(b.u||0)-(a.u||0);});
+  var h=''; _sw.open=null;
+  for(var i=0;i<l.length;i++){var n=l[i];
+    var k=n.id;
+    h+='<div class="tx" style="display:block;padding:0;overflow:hidden;touch-action:pan-y;border-radius:18px;background:var(--s2,#1F1F1F);border-color:var(--line,#2A2A2A)" ontouchstart="ntSwS(event,\''+k+'\')" ontouchmove="ntSwM(event,\''+k+'\')" ontouchend="ntSwE(event,\''+k+'\')" ontouchcancel="ntSwE(event,\''+k+'\')" onmousedown="ntSwS(event,\''+k+'\')" onmousemove="ntSwM(event,\''+k+'\')" onmouseup="ntSwE(event,\''+k+'\')" onmouseleave="ntSwE(event,\''+k+'\')">'
+     +'<div id="ntSw-'+k+'" style="display:flex;align-items:stretch;min-width:100%;transition:transform .2s ease">'
+     +'<div style="flex:1 0 100%;padding:8px 10px 8px 12px;box-sizing:border-box;min-width:0;display:flex;align-items:center;gap:8px">'
+     +'<div onclick="ntTap(\''+k+'\')" style="flex:1;min-width:0;cursor:pointer"><div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(n.t||'Untitled')+'</div>'
+     +'<div class="muted" style="font-size:10px;margin-top:2px">'+(n.pin?'📌 ':'')+dstr(n.u||n.c)+'</div></div>'
+     +'<button type="button" class="btn2" onclick="notePin(\''+k+'\')" style="flex:0 0 auto;padding:4px 10px;font-size:10px;'+(n.pin?'color:var(--acc,#2FB37F);border-color:var(--acc,#2FB37F)':'')+'">'+(n.pin?'Unpin':'Pin')+'</button></div>'
+     +'<button type="button" onclick="noteDel(\''+k+'\')" style="flex:0 0 88px;background:#DC2626;color:#fff;border:0;font-weight:800;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">'+trashIcon()+'Delete</button></div></div>';
+  }
+  if(!h) h='<p class="muted" style="text-align:center;margin:22px 0 8px">'+(q?'No notes found.':'No notes yet. Add your first one.')+'</p>';
+  $('notesList').innerHTML=h; cnt();
+};
+function setMode(e){
+  _edit=e; fsClose(); var b=$('noteBody');
+  b.setAttribute('contenteditable',e?'true':'false'); b.classList.toggle('edit',e);
+  $('noteTitle').classList.toggle('hidden',!e); $('ntTitleView').classList.toggle('hidden',e);
+  $('ntTools').classList.toggle('hidden',!e); $('ntSave').classList.toggle('hidden',!e); $('ntBack').classList.toggle('hidden',e);
+  $('ntEditBtn').textContent=e?'Cancel':'Edit'; $('noteErr').style.display='none'; ntSync();
+  if(e) setTimeout(function(){ try{ (_ne?b:$('noteTitle')).focus(); }catch(x){} },50);
+}
+function load(){
+  var n=getNote(_ne);
+  $('noteTitle').value=n?(n.t||''):''; $('ntTitleView').textContent=n?(n.t||'Untitled'):'New note';
+  $('noteBody').innerHTML=noteHtml(n); $('ntTime').textContent=n?rel(n.u||n.c):'Just now';
+  _fs=(n&&n.fs)?Math.max(6,Math.min(15,Math.round(n.fs))):14; applyFs();
+}
+function applyFs(){ $('noteBody').style.setProperty('--ntfs',_fs+'px'); $('ntFsLbl').textContent=_fs; ntSync(); }
+function fsClose(){ var p=$('ntFsPop'); if(p) p.classList.add('hidden'); }
+window.noteFsToggle=function(){
+  var p=$('ntFsPop');
+  if(!p.classList.contains('hidden')){ fsClose(); return; }
+  var items=p.querySelectorAll('div[data-v]');
+  for(var i=0;i<items.length;i++){ var on=parseInt(items[i].getAttribute('data-v'),10)===_fs; items[i].classList.toggle('sel',on); items[i].lastChild.textContent=on?'✓':''; }
+  p.classList.remove('hidden');
+  var sel=p.querySelector('.sel'); if(sel) p.scrollTop=Math.max(0,sel.offsetTop-p.clientHeight/2+16);
+};
+(function(){ var h=''; for(var i=6;i<=15;i++) h+='<div data-v="'+i+'"><span>'+i+'</span><span class="ck"></span></div>'; $('ntFsPop').innerHTML=h;
+  $('ntFsPop').addEventListener('click',function(e){ var d=e.target.closest('[data-v]'); if(d){ noteFsSet(d.getAttribute('data-v')); fsClose(); } });
+  document.addEventListener('pointerdown',function(e){ if(!(e.target.closest&&e.target.closest('.ntFsW'))) fsClose(); }); })();
+window.noteFsSet=function(v){ v=Math.max(6,Math.min(15,parseInt(v,10)||14)); _fs=v; applyFs(); var n=getNote(_ne); if(n){ n.fs=_fs; save(); } };
+window.openNotes=function(){ closeDrawer(); openSheet('notesSheet'); $('notesSearch').value=''; noteBack(); };
+window.noteBack=function(){ fsClose(); $('notesEditView').classList.add('hidden'); $('notesListView').classList.remove('hidden'); renderNotes(); };
+function ntSync(){
+  var b=$('noteBody'); if(!b||!b.parentNode) return;
+  var w=document.createElement('div'); w.className='ntBody'; w.setAttribute('aria-hidden','true');
+  w.style.setProperty('--ntfs',b.style.getPropertyValue('--ntfs')||'14px');
+  w.style.cssText+='position:absolute;visibility:hidden;left:0;right:0;top:0;min-height:0;max-height:none;pointer-events:none';
+  var d=document.createElement('div'); d.textContent='A'; w.appendChild(d); b.parentNode.appendChild(w);
+  var h=d.getBoundingClientRect().height; b.parentNode.removeChild(w);
+  if(h>8) b.style.setProperty('--ntlh',h+'px');
+}
+function show(){ $('notesListView').classList.add('hidden'); $('notesEditView').classList.remove('hidden'); ntSync(); }
+window.addEventListener('resize',function(){ try{ ntSync(); }catch(e){} });
+window.noteOpen=function(id){ _ne=id; load(); setMode(false); show(); };
+window.noteEdit=function(id){ _ne=id||''; load(); show(); setMode(true); };
+window.noteToggleEdit=function(){
+  if(!_edit){ setMode(true); return; }
+  if(_ne){ load(); setMode(false); } else noteBack();
+};
+window.noteFmt=function(c){
+  var b=$('noteBody'); b.focus();
+  if(c==='h'){ var on=document.queryCommandValue('formatBlock').toLowerCase()==='h3'; document.execCommand('formatBlock',false,on?'div':'h3'); }
+  else document.execCommand(c,false,null);
+  upTools();
+};
+function upTools(){
+  if(!_edit) return; var bs=$('ntTools').querySelectorAll('button[data-c]');
+  for(var i=0;i<bs.length;i++){var c=bs[i].getAttribute('data-c'),on=false;
+    try{ on=(c==='h')?document.queryCommandValue('formatBlock').toLowerCase()==='h3':document.queryCommandState(c); }catch(e){}
+    bs[i].classList.toggle('on',!!on);}
+}
+document.addEventListener('selectionchange',upTools);
+$('noteBody').addEventListener('paste',function(e){ e.preventDefault(); var t=(e.clipboardData||window.clipboardData).getData('text/plain'); document.execCommand('insertText',false,t); });
+window.noteSave=function(){
+  var t=$('noteTitle').value.trim(), body=$('noteBody'), txt=(body.innerText||'').trim();
+  if(!t && !txt){ $('noteErr').style.display='block'; return; }
+  var h=clean(body), now=Date.now(), n=getNote(_ne);
+  if(n){ n.t=t; n.b=txt; n.h=encodeURIComponent(h); n.u=now; n.fs=_fs; }
+  else{ _ne='n'+now.toString(36)+Math.random().toString(36).slice(2,5); S.notes.push({id:_ne,t:t,b:txt,h:encodeURIComponent(h),c:now,u:now,pin:false,fs:_fs}); }
+  save(); load(); setMode(false); cnt();
+};
+window.notePin=function(id){ var n=getNote(id); if(n) n.pin=!n.pin; save(); renderNotes(); };
+_sw={id:null,x:0,y:0,dx:0,swiping:false,open:null,moved:false};
+function swEl(id){return document.getElementById('ntSw-'+id);}
+function swClose(id){var el=swEl(id); if(el){el.style.transition='transform .2s ease'; el.style.transform='translateX(0px)';} if(_sw.open===id) _sw.open=null;}
+window.ntSwS=function(e,id){var t=e.touches?e.touches[0]:e; _sw.id=id; _sw.x=t.clientX; _sw.y=t.clientY; _sw.dx=0; _sw.swiping=false; _sw.moved=false; if(_sw.open && _sw.open!==id) swClose(_sw.open);};
+window.ntSwM=function(e,id){
+  if(_sw.id!==id) return; var t=e.touches?e.touches[0]:e; var dx=t.clientX-_sw.x, dy=t.clientY-_sw.y;
+  if(!_sw.swiping){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; if(Math.abs(dy)>Math.abs(dx)){_sw.id=null; return;} _sw.swiping=true; }
+  if(e.cancelable) e.preventDefault(); e.stopPropagation(); _sw.moved=true;
+  var el=swEl(id); if(!el) return; var base=_sw.open===id?-88:0; var v=Math.max(-88,Math.min(0,base+dx));
+  el.style.transition='none'; el.style.transform='translateX('+v+'px)'; _sw.dx=v;
+};
+window.ntSwE=function(e,id){
+  if(_sw.id!==id) return; var was=_sw.swiping; _sw.id=null; _sw.swiping=false;
+  var el=swEl(id); if(!el) return; el.style.transition='transform .2s ease';
+  if(was){ if(_sw.dx<-44){ el.style.transform='translateX(-88px)'; _sw.open=id; } else { el.style.transform='translateX(0px)'; if(_sw.open===id) _sw.open=null; } }
+};
+window.ntTap=function(id){ if(_sw.open){ swClose(_sw.open); return; } if(_sw.moved){ _sw.moved=false; return; } noteOpen(id); };
+var _pd='';
+window.noteDel=function(id){ var n=getNote(id); if(!n) return; _pd=id; $('ntConfirmName').textContent=n.t||'Untitled'; $('ntConfirm').classList.remove('hidden'); };
+window.noteDelNo=function(){ var id=_pd; _pd=''; $('ntConfirm').classList.add('hidden'); if(id) swClose(id); };
+window.noteDelYes=function(){ var id=_pd; _pd=''; $('ntConfirm').classList.add('hidden'); if(!id) return; S.notes=S.notes.filter(function(n){return n.id!==id;}); _sw.open=null; save(); renderNotes(); };
+var _od=window.openDrawer; window.openDrawer=function(){ cnt(); return _od.apply(this,arguments); };
+cnt();
+})();
 </script>
 <div id="kp" onmousedown="event.preventDefault()"><div id="kpBar" style="display:none;padding:8px 16px;text-align:right;font-size:15px;font-weight:800;color:#2FB37F;background:#1d1f23"></div><div class="kg">
 <button type="button" class="op" onclick="kpKey('+')">+</button><button type="button" class="op" onclick="kpKey('−')">−</button><button type="button" class="op" onclick="kpKey('×')">×</button><button type="button" class="op" onclick="kpKey('÷')">÷</button>
