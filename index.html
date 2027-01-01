@@ -1381,8 +1381,13 @@ function done(){
  else if(mode==='old')show('new','Enter new PIN');
  else{if(mode==='off'){try{localStorage.removeItem(K)}catch(e){}}hide()}
 }
-function saveTxt(p){var t='My Money Tracker PIN: '+p;
- if(window.AppInventor&&window.AppInventor.setWebViewString){window.AppInventor.setWebViewString('PINTXT:'+t);return}
+function idb(val){return new Promise(function(ok,no){var r=indexedDB.open('mmt_files',1);r.onupgradeneeded=function(){r.result.createObjectStore('h')};r.onerror=no;r.onsuccess=function(){var st=r.result.transaction('h',val?'readwrite':'readonly').objectStore('h'),q=val?st.put(val,'pin'):st.get('pin');q.onsuccess=function(){ok(q.result)};q.onerror=no}})}
+async function writeTo(h,t){var w=await h.createWritable();await w.write(t);await w.close()}
+async function saveTxt(p){var t='My Money Tracker PIN: '+p;
+ if(window.showSaveFilePicker){
+  try{var h=await idb();if(h){var o={mode:'readwrite'};if(await h.queryPermission(o)==='granted'||await h.requestPermission(o)==='granted'){await writeTo(h,t);return}}}catch(e){}
+  try{var n=await window.showSaveFilePicker({suggestedName:'mmt-pin.txt',startIn:'documents'});await writeTo(n,t);try{await idb(n)}catch(e){}return}catch(e){if(e&&e.name==='AbortError')return}
+ }
  var u=URL.createObjectURL(new Blob([t],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download='mmt-pin.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}
 function press(k){if(!mode)return;if(k==='x'){if(mode!=='unlock')hide();return}
  if(k==='d')buf=buf.slice(0,-1);else if(buf.length<4){buf+=k;$('pinMsg').textContent=''}dots();if(buf.length===4)setTimeout(function(){if(buf.length===4)done()},120)}
