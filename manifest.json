@@ -7,8 +7,8 @@
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#FBF2F5",
- "theme_color": "#D9277A",
+ "background_color": "#120B0E",
+ "theme_color": "#120B0E",
  "lang": "en",
  "categories": [
   "finance"
