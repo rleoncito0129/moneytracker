@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><style>
+<!DOCTYPE html><html lang="en"><head><style>html.pinLocked body>*:not(#pinLock){opacity:0!important;pointer-events:none!important}html.pinLocked,html.pinLocked body{background:#111!important}</style><script>try{if(localStorage.getItem('mmt_pin'))document.documentElement.classList.add('pinLocked')}catch(e){}</script><style>
 @font-face {
   font-family: "Optimistic";
   font-style: normal;
@@ -1369,8 +1369,8 @@ function $(i){return document.getElementById(i)}
 function get(){try{return localStorage.getItem(K)}catch(e){return null}}
 function hash(p){var h=2166136261,t='mmt:'+p;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return String(h>>>0)}
 function row(){var on=!!get();$('pinRowTxt').textContent=on?'Change PIN':'Set PIN';$('pinOffRow').style.display=on?'':'none'}
-function show(m,title){mode=m;buf='';wipe=0;$('pinTitle').textContent=title;$('pinMsg').textContent='';$('pinForgot').style.display=m==='unlock'?'':'none';$('pinCancel').style.visibility=m==='unlock'?'hidden':'visible';if(document.activeElement)document.activeElement.blur();$('pinLock').classList.add('on');dots()}
-function hide(){mode='';$('pinLock').classList.remove('on');row()}
+function show(m,title){if(m==='unlock')document.documentElement.classList.add('pinLocked');mode=m;buf='';wipe=0;$('pinTitle').textContent=title;$('pinMsg').textContent='';$('pinForgot').style.display=m==='unlock'?'':'none';$('pinCancel').style.visibility=m==='unlock'?'hidden':'visible';if(document.activeElement)document.activeElement.blur();$('pinLock').classList.add('on');dots()}
+function hide(){document.documentElement.classList.remove('pinLocked');mode='';$('pinLock').classList.remove('on');row()}
 function dots(){var d=$('pinDots').children;for(var i=0;i<4;i++)d[i].className=i<buf.length?'f':''}
 function done(){
  var v=buf;buf='';
@@ -1396,7 +1396,7 @@ $('pinForgot').onclick=function(){if(!wipe){wipe=1;$('pinMsg').textContent='This
  try{localStorage.removeItem('mmt_v3');localStorage.removeItem(K)}catch(e){}location.reload()};
 window.pinStart=function(m){closeDrawer();if(m==='off')show('off','Enter PIN to remove');else if(get())show('old','Enter current PIN');else show('new','Enter new PIN')};
 document.addEventListener('keydown',function(e){if(!mode)return;e.preventDefault();e.stopPropagation();if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('d');else if(e.key==='Escape')press('x')},true);
-document.addEventListener('visibilitychange',function(){if(document.hidden)away=Date.now();else if(get()&&away&&Date.now()-away>30000)show('unlock','Enter PIN')});
+document.addEventListener('visibilitychange',function(){var c=document.documentElement.classList;if(document.hidden){away=Date.now();if(get())c.add('pinLocked')}else if(get()&&away&&Date.now()-away>30000)show('unlock','Enter PIN');else if(mode!=='unlock')c.remove('pinLocked')});
 row();if(get())show('unlock','Enter PIN');
 })();
 </script>
